@@ -23,13 +23,13 @@ struct VertexP
 {
 	Vector3 position;
 
-	void setPosition(const Vector3& v) { position = v; }
-	void setNormal(const Vector3& v) {}
-	void setColor(const Color& c) {}
-	void setUV(const Vector2& v) {}
-	void setUV2(const Vector2& v) {}
-	void setUV3(const Vector2& v) {}
-	void setUV4(const Vector2& v) {}
+	void setPosition(Vector3 v) { position = v; }
+	void setNormal(Vector3 v) {}
+	void setColor(Color c) {}
+	void setUV(Vector2 v) {}
+	void setUV2(Vector2 v) {}
+	void setUV3(Vector2 v) {}
+	void setUV4(Vector2 v) {}
 
 	static const std::array< D3D11_INPUT_ELEMENT_DESC, 1> layout;
 };
@@ -38,13 +38,13 @@ struct VertexPN
 	Vector3 position;
 	Vector3 normal;
 
-	void setPosition(const Vector3& v) { position = v; }
-	void setNormal(const Vector3& v) { normal = v; }
-	void setColor(const Color& c) {}
-	void setUV(const Vector2& v) {}
-	void setUV2(const Vector2& v) {}
-	void setUV3(const Vector2& v) {}
-	void setUV4(const Vector2& v) {}
+	void setPosition(Vector3 v) { position = v; }
+	void setNormal(Vector3 v) { normal = v; }
+	void setColor(Color c) {}
+	void setUV(Vector2 v) {}
+	void setUV2(Vector2 v) {}
+	void setUV3(Vector2 v) {}
+	void setUV4(Vector2 v) {}
 
 	static const std::array< D3D11_INPUT_ELEMENT_DESC, 2> layout;
 };
@@ -53,13 +53,13 @@ struct VertexPT
 	Vector3 position;
 	Vector2 uv0;
 
-	void setPosition(const Vector3& v) { position = v; }
-	void setNormal(const Vector3& v) {}
-	void setColor(const Color& c) {}
-	void setUV(const Vector2& v) { uv0 = v; }
-	void setUV2(const Vector2& v) { }
-	void setUV3(const Vector2& v) {}
-	void setUV4(const Vector2& v) {}
+	void setPosition(Vector3 v) { position = v; }
+	void setNormal(Vector3 v) {}
+	void setColor(Color c) {}
+	void setUV(Vector2 v) { uv0 = v; }
+	void setUV2(Vector2 v) { }
+	void setUV3(Vector2 v) {}
+	void setUV4(Vector2 v) {}
 
 	static const std::array< D3D11_INPUT_ELEMENT_DESC, 2> layout;
 };
@@ -68,13 +68,13 @@ struct VertexPC
 	Vector3 position;
 	Color color;
 
-	void setPosition(const Vector3& v) { position = v; }
-	void setNormal(const Vector3& v) {}
-	void setColor(const Color& c) { color = c; }
-	void setUV(const Vector2& v) {}
-	void setUV2(const Vector2& v) {}
-	void setUV3(const Vector2& v) {}
-	void setUV4(const Vector2& v) {}
+	void setPosition(Vector3 v) { position = v; }
+	void setNormal(Vector3 v) {}
+	void setColor(Color c) { color = c; }
+	void setUV(Vector2 v) {}
+	void setUV2(Vector2 v) {}
+	void setUV3(Vector2 v) {}
+	void setUV4(Vector2 v) {}
 
 	static const std::array< D3D11_INPUT_ELEMENT_DESC, 2> layout;
 };
@@ -84,13 +84,13 @@ struct VertexPNT
 	Vector3 normal;
 	Vector2 uv0;
 
-	void setPosition(const Vector3& v) { position = v; }
-	void setNormal(const Vector3& v) { normal = v; }
-	void setColor(const Color& c) {}
-	void setUV(const Vector2& v) { uv0 = v; }
-	void setUV2(const Vector2& v) {}
-	void setUV3(const Vector2& v) {}
-	void setUV4(const Vector2& v) {}
+	void setPosition(Vector3 v) { position = v; }
+	void setNormal(Vector3 v) { normal = v; }
+	void setColor(Color c) {}
+	void setUV(Vector2 v) { uv0 = v; }
+	void setUV2(Vector2 v) {}
+	void setUV3(Vector2 v) {}
+	void setUV4(Vector2 v) {}
 
 	static const std::array< D3D11_INPUT_ELEMENT_DESC, 3> layout;
 };
@@ -100,13 +100,13 @@ struct VertexPNC
 	Vector3 normal;
 	Color color;
 
-	void setPosition(const Vector3& v) { position = v; }
-	void setNormal(const Vector3& v) { normal = v; }
-	void setColor(const Color& c) { color = c; }
-	void setUV(const Vector2& v) {}
-	void setUV2(const Vector2& v) {}
-	void setUV3(const Vector2& v) {}
-	void setUV4(const Vector2& v) {}
+	void setPosition(Vector3 v) { position = v; }
+	void setNormal(Vector3 v) { normal = v; }
+	void setColor(Color c) { color = c; }
+	void setUV(Vector2 v) {}
+	void setUV2(Vector2 v) {}
+	void setUV3(Vector2 v) {}
+	void setUV4(Vector2 v) {}
 
 	static const std::array< D3D11_INPUT_ELEMENT_DESC, 3> layout;
 };

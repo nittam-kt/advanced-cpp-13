@@ -21,7 +21,7 @@ struct Sphere : public DirectX::BoundingSphere
 public:
     Sphere() = default;
 
-    Sphere(const Vector3& center, float radius)
+    Sphere(Vector3 center, float radius)
         : DirectX::BoundingSphere(center, radius) {}
 };
 

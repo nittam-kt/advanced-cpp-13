@@ -24,7 +24,7 @@ void SubMesh::createVertexBuffer(void* data)
     D3D11_SUBRESOURCE_DATA initData = { data, byteSize, 0 };	// 書き込むデータ
 
     // 頂点バッファの作成
-    D3DManager::instance->GetDevice()->CreateBuffer(&vbDesc, &initData, &vertexBuffer);
+    D3DManager::getInstance()->GetDevice()->CreateBuffer(&vbDesc, &initData, &vertexBuffer);
 }
 
 
@@ -46,7 +46,7 @@ void SubMesh::createIndexBuffer()
     D3D11_SUBRESOURCE_DATA initData = { &indices.front(), byteSize, 0};	// 書き込むデータ
 
     // 頂点バッファの作成
-    D3DManager::instance->GetDevice()->CreateBuffer(&vbDesc, &initData, &indexBuffer);
+    D3DManager::getInstance()->GetDevice()->CreateBuffer(&vbDesc, &initData, &indexBuffer);
 }
 
 
@@ -54,22 +54,22 @@ void SubMesh::Render() const
 {
     // 頂点バッファを描画で使えるようにセットする
     UINT offset = 0;
-    D3DManager::instance->GetContext()->IASetVertexBuffers(0, 1, vertexBuffer.GetAddressOf(), &stride, &offset);
+    D3DManager::getInstance()->GetContext()->IASetVertexBuffers(0, 1, vertexBuffer.GetAddressOf(), &stride, &offset);
 
     // プロミティブ・トポロジーをセット
-    D3DManager::instance->GetContext()->IASetPrimitiveTopology(topology);
+    D3DManager::getInstance()->GetContext()->IASetPrimitiveTopology(topology);
 
     // GPUへの描画命令発行
     if (indices.size() > 0 && indexBuffer)
     {
         // インデックスバッファを使う場合
-        D3DManager::instance->GetContext()->IASetIndexBuffer(indexBuffer.Get(), DXGI_FORMAT_R32_UINT, 0);
-        D3DManager::instance->GetContext()->DrawIndexed(static_cast<UINT>(indices.size()), 0, 0);
+        D3DManager::getInstance()->GetContext()->IASetIndexBuffer(indexBuffer.Get(), DXGI_FORMAT_R32_UINT, 0);
+        D3DManager::getInstance()->GetContext()->DrawIndexed(static_cast<UINT>(indices.size()), 0, 0);
     }
     else
     {
         // 頂点データのみ場合
-        D3DManager::instance->GetContext()->Draw(static_cast<UINT>(positions.size()), 0);
+        D3DManager::getInstance()->GetContext()->Draw(static_cast<UINT>(positions.size()), 0);
     }
 }
 

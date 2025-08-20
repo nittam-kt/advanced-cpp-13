@@ -28,7 +28,7 @@ public:
     virtual ~Behaviour() = default;
 
     template<typename T>
-    T* GetComponent(bool includeInactive = false) { return gameObject->GetComponent<T>(includeInactive); }
+    T* GetComponent(bool includeInactive = false) const { return gameObject->GetComponent<T>(includeInactive); }
 };
 
 

@@ -4,8 +4,9 @@
 
 //
 // C#のプロパティライクな記述を実現するクラス
+// ReadOnlyProperty<>
+// Property<>
 // 
-
 namespace UniDx
 {
 
@@ -16,6 +17,7 @@ class ReadOnlyProperty
 public:
     using Getter = std::function<T()>;
 
+    // Getterを与えるコンストラクタ
     ReadOnlyProperty(Getter getter)
         : getter_(getter) {
     }
@@ -23,11 +25,14 @@ public:
     // 値の取得
     T get() const { return getter_(); }
 
+    // 値の変換
     operator T() const { return getter_(); }
 
 protected:
     Getter getter_;
 };
+
+// 読み取り専用プロパティポインタ版
 template<typename T>
 class ReadOnlyProperty<T*>
 {
@@ -41,8 +46,10 @@ public:
     // 値の取得
     T* get() const { return getter_(); }
 
+    // 値の変換
     operator T*() const { return getter_(); }
 
+    // メンバアクセス
     T* operator->() { return getter_(); }
     const T* operator->() const { return getter_(); }
 

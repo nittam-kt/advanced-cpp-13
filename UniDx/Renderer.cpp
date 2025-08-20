@@ -40,7 +40,7 @@ void Renderer::OnEnable()
     desc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
     desc.CPUAccessFlags = 0;
     desc.Usage = D3D11_USAGE_DEFAULT;
-    D3DManager::instance->GetDevice()->CreateBuffer(&desc, nullptr, constantBuffer0.GetAddressOf());
+    D3DManager::getInstance()->GetDevice()->CreateBuffer(&desc, nullptr, constantBuffer0.GetAddressOf());
 }
 
 
@@ -56,7 +56,7 @@ void Renderer::updatePositionCameraCBuffer(const UniDx::Camera& camera) const
     cb.projection = camera.GetProjectionMatrix(16.0f/9.0f);
 
     // 定数バッファ更新
-    D3DManager::instance->GetContext()->UpdateSubresource(constantBuffer0.Get(), 0, nullptr, &cb, 0, 0);
+    D3DManager::getInstance()->GetContext()->UpdateSubresource(constantBuffer0.Get(), 0, nullptr, &cb, 0, 0);
 }
 
 
@@ -67,14 +67,14 @@ void Renderer::setShaderForRender() const
 {
     if (materials.size() == 0)
     {
-//        SceneManager::instance->GetDefaultMaterial()->setForRender();
+//        SceneManager::getInstance()->GetDefaultMaterial()->setForRender();
     }
     for(auto& material : materials)
     {
         material->setForRender();
     }
     ID3D11Buffer* cbs[1] = { constantBuffer0.Get() };
-    D3DManager::instance->GetContext()->VSSetConstantBuffers(0, 1, cbs);
+    D3DManager::getInstance()->GetContext()->VSSetConstantBuffers(0, 1, cbs);
 }
 
 

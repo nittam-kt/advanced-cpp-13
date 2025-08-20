@@ -109,23 +109,23 @@ void LightManager::updateLightCBuffer()
         bd.Usage = D3D11_USAGE_DYNAMIC;
         bd.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
         lightBuf_.Reset();
-        D3DManager::instance->GetDevice()->CreateBuffer(&bd, nullptr, lightBuf_.GetAddressOf());
+        D3DManager::getInstance()->GetDevice()->CreateBuffer(&bd, nullptr, lightBuf_.GetAddressOf());
 
         // SRV
         D3D11_SHADER_RESOURCE_VIEW_DESC sd{};
         sd.Format = DXGI_FORMAT_UNKNOWN;  // Structured
         sd.ViewDimension = D3D11_SRV_DIMENSION_BUFFER;
         sd.Buffer.NumElements = UINT(capacity_);
-        D3DManager::instance->GetDevice()->CreateShaderResourceView(lightBuf_.Get(), &sd, lightSRV_.GetAddressOf());
+        D3DManager::getInstance()->GetDevice()->CreateShaderResourceView(lightBuf_.Get(), &sd, lightSRV_.GetAddressOf());
     }
 
     // --- Map & Copy ---
     if (!gpuLights_.empty())
     {
         D3D11_MAPPED_SUBRESOURCE ms{};
-        D3DManager::instance->GetContext()->Map(lightBuf_.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &ms);
+        D3DManager::getInstance()->GetContext()->Map(lightBuf_.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &ms);
         memcpy(ms.pData, gpuLights_.data(), sizeof(GPULight) * gpuLights_.size());
-        D3DManager::instance->GetContext()->Unmap(lightBuf_.Get(), 0);
+        D3DManager::getInstance()->GetContext()->Unmap(lightBuf_.Get(), 0);
     }
     /*
     // --- LightCount CB 更新 ---
@@ -143,7 +143,7 @@ void LightManager::updateLightCBuffer()
 */
     // ライト
     ID3D11ShaderResourceView* srv = lightSRV_.Get();
-    D3DManager::instance->GetContext()->PSSetShaderResources(UNIDX_PS_SLOT_LIGHTS, 1, &srv);
+    D3DManager::getInstance()->GetContext()->PSSetShaderResources(UNIDX_PS_SLOT_LIGHTS, 1, &srv);
 }
 
 

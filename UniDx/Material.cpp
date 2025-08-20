@@ -46,7 +46,7 @@ void Material::setForRender() const
     }
 
     // デプス
-    D3DManager::instance->GetContext()->OMSetDepthStencilState(depthStencilState.Get(), 1);
+    D3DManager::getInstance()->GetContext()->OMSetDepthStencilState(depthStencilState.Get(), 1);
 }
 
 
@@ -71,7 +71,7 @@ void Material::OnEnable()
 
     dsDesc.StencilEnable = FALSE;
 
-    D3DManager::instance->GetDevice()->CreateDepthStencilState(&dsDesc, &depthStencilState);
+    D3DManager::getInstance()->GetDevice()->CreateDepthStencilState(&dsDesc, &depthStencilState);
 }
 
 

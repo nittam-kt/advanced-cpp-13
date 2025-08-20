@@ -8,13 +8,13 @@ namespace UniDx{
 
 void Light::OnEnable()
 {
-    LightManager::instance->registerLight(this);
+    LightManager::getInstance()->registerLight(this);
 }
 
 
 void Light::OnDisable()
 {
-    LightManager::instance->unregisterLight(this);
+    LightManager::getInstance()->unregisterLight(this);
 }
 
 }

@@ -51,7 +51,7 @@ void Engine::Initialize(HWND hWnd)
     D3DManager::create();
 
     // Direct3D初期化
-    D3DManager::instance->Initialize(hWnd, 1280, 720);
+    D3DManager::getInstance()->Initialize(hWnd, 1280, 720);
 
     // シーンマネージャのインスタンス作成
     SceneManager::create();
@@ -66,8 +66,8 @@ void Engine::Initialize(HWND hWnd)
     LightManager::create();
 
     // フォント初期化
-    g_spriteBatch = std::make_unique<SpriteBatch>(D3DManager::instance->GetContext().Get());
-    g_spriteFont = std::make_unique<SpriteFont>(D3DManager::instance->GetDevice().Get(), L"Resource/M PLUS 1.spritefont");
+    g_spriteBatch = std::make_unique<SpriteBatch>(D3DManager::getInstance()->GetContext().Get());
+    g_spriteFont = std::make_unique<SpriteFont>(D3DManager::getInstance()->GetDevice().Get(), L"Resource/M PLUS 1.spritefont");
 }
 
 
@@ -76,10 +76,10 @@ void Engine::Initialize(HWND hWnd)
 // -----------------------------------------------------------------------------
 void Engine::createScene()
 {
-    SceneManager::instance->createScene();
+    SceneManager::getInstance()->createScene();
 
     // Awake
-    for (auto& it : SceneManager::instance->GetActiveScene()->GetRootGameObjects())
+    for (auto& it : SceneManager::getInstance()->GetActiveScene()->GetRootGameObjects())
     {
         awake(&*it);
     }
@@ -125,7 +125,7 @@ int Engine::PlayerLoop()
         // ゲームの処理を書く
         //============================================
         // 画面を塗りつぶす
-        D3DManager::instance->Clear(0.3f, 0.5f, 0.9f, 1.0f);
+        D3DManager::getInstance()->Clear(0.3f, 0.5f, 0.9f, 1.0f);
 
         Time::SetDeltaTimeFixed();
 
@@ -155,7 +155,7 @@ int Engine::PlayerLoop()
         render();
 
         // バックバッファの内容を画面に表示
-        D3DManager::instance->Present();
+        D3DManager::getInstance()->Present();
 
         // 時間計算
         double deltaTime = std::chrono::duration<double>(clock::now() - start).count();
@@ -174,7 +174,7 @@ int Engine::PlayerLoop()
 // 固定時間更新更新
 void Engine::fixedUpdate()
 {
-    for (auto& it : SceneManager::instance->GetActiveScene()->GetRootGameObjects())
+    for (auto& it : SceneManager::getInstance()->GetActiveScene()->GetRootGameObjects())
     {
         fixedUpdate(&*it);
     }
@@ -184,7 +184,7 @@ void Engine::fixedUpdate()
 // 物理計算
 void Engine::physics()
 {
-    Physics::instance->simulatePositionCorrection(Time::fixedDeltaTime);
+    Physics::getInstance()->simulatePositionCorrection(Time::fixedDeltaTime);
 }
 
 
@@ -203,13 +203,13 @@ void Engine::input()
 void Engine::update()
 {
     // 各コンポーネントの Start()
-    for (auto& it : SceneManager::instance->GetActiveScene()->GetRootGameObjects())
+    for (auto& it : SceneManager::getInstance()->GetActiveScene()->GetRootGameObjects())
     {
         checkStart(&*it);
     }
 
     // 各コンポーネントの Update()
-    for (auto& it : SceneManager::instance->GetActiveScene()->GetRootGameObjects())
+    for (auto& it : SceneManager::getInstance()->GetActiveScene()->GetRootGameObjects())
     {
         update(&*it);
     }
@@ -225,7 +225,7 @@ void Engine::update()
 void Engine::lateUpdate()
 {
     // 各コンポーネントの LateUpdate()
-    for (auto& it : SceneManager::instance->GetActiveScene()->GetRootGameObjects())
+    for (auto& it : SceneManager::getInstance()->GetActiveScene()->GetRootGameObjects())
     {
         lateUpdate(&*it);
     }
@@ -253,13 +253,13 @@ void Engine::render()
     g_spriteBatch->End();
 
     // ライトバッファの更新と転送
-    LightManager::instance->updateLightCBuffer();
+    LightManager::getInstance()->updateLightCBuffer();
 
     // 各コンポーネントの Render()
     Camera* camera = Camera::main;
     if (camera != nullptr)
     {
-        for (auto& it : SceneManager::instance->GetActiveScene()->GetRootGameObjects())
+        for (auto& it : SceneManager::getInstance()->GetActiveScene()->GetRootGameObjects())
         {
             render(&*it, *camera);
         }

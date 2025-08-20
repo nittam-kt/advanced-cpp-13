@@ -8,7 +8,7 @@ namespace UniDx
 {
 
 template<typename... ComponentPtrs>
-GameObject::GameObject(const std::wstring& name, const Vector3& position, ComponentPtrs&&... components) : GameObject(name)
+GameObject::GameObject(const std::wstring& name, Vector3 position, ComponentPtrs&&... components) : GameObject(name)
 {
     transform->position = position;
     Add(std::forward<ComponentPtrs>(components)...);

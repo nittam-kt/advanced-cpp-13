@@ -27,12 +27,12 @@ public:
     virtual void OnEnable() override
     {
         attachedRigidbody = findNearestRigidbody(transform);
-        Physics::instance->register3d(this);
+        Physics::getInstance()->register3d(this);
     }
 
     virtual void OnDisable() override
     {
-        Physics::instance->unregister3d(this);
+        Physics::getInstance()->unregister3d(this);
     }
 
     // ワールド空間における空間境界を取得
@@ -45,9 +45,9 @@ public:
 
     // 衝突チェック
     // 衝突していれば attachedRigidbody に addCorrectPosition(), addCorrectVelocity() で補正する
-    virtual bool checkIntersect(Collider* other) = 0;
-    virtual bool checkIntersect(SphereCollider* other) = 0;
-    virtual bool checkIntersect(AABBCollider* other) = 0;
+    virtual bool checkIntersect(Collider* other, PhysicsActor* myActor, PhysicsActor* otherActor) = 0;
+    virtual bool checkIntersect(SphereCollider* other, PhysicsActor* myActor, PhysicsActor* otherActor) = 0;
+    virtual bool checkIntersect(AABBCollider* other, PhysicsActor* myActor, PhysicsActor* otherActor) = 0;
 
 private:
     Rigidbody* findNearestRigidbody(Transform* t) const;
@@ -75,9 +75,9 @@ public:
 
     // 衝突チェック
     // 衝突していれば attachedRigidbody に addCorrectPosition(), addCorrectVelocity() で補正する
-    virtual bool checkIntersect(Collider* other) { return other->checkIntersect(this); }
-    virtual bool checkIntersect(SphereCollider* other);
-    virtual bool checkIntersect(AABBCollider* other);
+    virtual bool checkIntersect(Collider* other, PhysicsActor* myActor, PhysicsActor* otherActor) { return other->checkIntersect(this, otherActor, myActor); }
+    virtual bool checkIntersect(SphereCollider* other, PhysicsActor* myActor, PhysicsActor* otherActor);
+    virtual bool checkIntersect(AABBCollider* other, PhysicsActor* myActor, PhysicsActor* otherActor);
 };
 
 
@@ -102,9 +102,9 @@ public:
 
     // 衝突チェック
     // 衝突していれば attachedRigidbody に addCorrectPosition(), addCorrectVelocity() で補正する
-    virtual bool checkIntersect(Collider* other) { return other->checkIntersect(this); }
-    virtual bool checkIntersect(SphereCollider* other);
-    virtual bool checkIntersect(AABBCollider* other);
+    virtual bool checkIntersect(Collider* other, PhysicsActor* myActor, PhysicsActor* otherActor) { return other->checkIntersect(this, otherActor, myActor); }
+    virtual bool checkIntersect(SphereCollider* other, PhysicsActor* myActor, PhysicsActor* otherActor);
+    virtual bool checkIntersect(AABBCollider* other, PhysicsActor* myActor, PhysicsActor* otherActor);
 };
 
 

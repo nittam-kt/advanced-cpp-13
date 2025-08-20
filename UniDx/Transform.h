@@ -18,8 +18,6 @@ namespace UniDx {
 class Transform : public Component
 {
 public:
-    typedef std::unique_ptr<GameObject> GameObjectPtr;
-
     // ローカルの姿勢
     Property<Vector3> localPosition;
     Property<Quaternion> localRotation;
@@ -37,7 +35,7 @@ public:
     GameObject* SetParent(Transform* newParent);
 
     // 親のいないTransformを持つGameObjectに親を設定
-    static void SetParent(GameObjectPtr gameObjectPtr, Transform* newParent);
+    static void SetParent(unique_ptr<GameObject> gameObjectPtr, Transform* newParent);
 
     // 子の数を取得
     size_t childCount() const { return children.size(); }
@@ -66,15 +64,15 @@ public:
             // getter
             [this]() { return _localPosition; },
             // setter
-            [this](const Vector3& v) { _localPosition = v; m_dirty = true; }
+            [this](Vector3 v) { _localPosition = v; m_dirty = true; }
         ),
         localRotation(
             [this]() { return _localRotation; },
-            [this](const Quaternion& q) { _localRotation = q; m_dirty = true; }
+            [this](Quaternion q) { _localRotation = q; m_dirty = true; }
         ),
         localScale(
             [this]() { return _localScale; },
-            [this](const Vector3& v) { _localScale = v; m_dirty = true; }
+            [this](Vector3 v) { _localScale = v; m_dirty = true; }
         ),
         position(
             // getter: グローバル座標
@@ -83,7 +81,7 @@ public:
                 return m_worldMatrix.Translation();
             },
             // setter: グローバル座標からlocalPositionを逆算
-            [this](const Vector3& worldPos) {
+            [this](Vector3 worldPos) {
                 if (parent) {
                     parent->updateMatrices();
                     Matrix invParent = parent->m_worldMatrix.Invert();
@@ -103,7 +101,7 @@ public:
                 m_worldMatrix.Decompose(s, q, t);
                 return q;
             },
-            [this](const Quaternion& worldRot) {
+            [this](Quaternion worldRot) {
                 if (parent) {
                     parent->updateMatrices();
                     // 親のワールド回転の逆を掛けてローカル回転を算出
@@ -125,7 +123,7 @@ public:
     virtual ~Transform();
 
     // ローカル空間の方向ベクトルをワールド空間の方向ベクトルに変換
-    Vector3 TransformDirection(const Vector3& localDirection) const {
+    Vector3 TransformDirection(Vector3 localDirection) const {
         // 平行移動成分を除外した回転・スケールのみ適用
         Matrix m = getLocalToWorldMatrix();
         m.Translation(Vector3(0, 0, 0)); // 平行移動を除外
@@ -133,13 +131,13 @@ public:
     }
 
     // ローカル空間のベクトルをワールド空間のベクトルに変換（スケール・回転のみ、平行移動なし）
-    Vector3 TransformVector(const Vector3& localVector) const {
+    Vector3 TransformVector(Vector3 localVector) const {
         // TransformDirectionと同じ実装（Unityと同様の意味）
         return TransformDirection(localVector);
     }
 
     // ローカル空間の座標をワールド空間の座標に変換
-    Vector3 TransformPoint(const Vector3& localPoint) const {
+    Vector3 TransformPoint(Vector3 localPoint) const {
         return Vector3::Transform(localPoint, getLocalToWorldMatrix());
     }
 

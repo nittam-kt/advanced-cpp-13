@@ -41,7 +41,7 @@ public:
         Add(std::forward<First>(first), std::forward<ComponentPtrs>(rest)...);
     }
     template<typename... ComponentPtrs>
-    GameObject(const wstring& name, const Vector3& position, ComponentPtrs&&... components);
+    GameObject(const wstring& name, Vector3 position, ComponentPtrs&&... components);
 
     void Add() {} // ヘルパー関数でパック展開
 

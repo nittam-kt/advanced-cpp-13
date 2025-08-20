@@ -21,8 +21,7 @@ struct Bounds : public DirectX::BoundingBox
 public:
     Bounds() = default;
 
-    Bounds(const Vector3& center, const Vector3& extents)
-        : DirectX::BoundingBox(center, extents) {}
+    Bounds(Vector3 center, Vector3 extents) : DirectX::BoundingBox(center, extents) {}
 
     // サイズ（全長）
     Vector3 size() const { return Vector3(Extents.x * 2, Extents.y * 2, Extents.z * 2); }
@@ -34,7 +33,7 @@ public:
     Vector3 max() const { return Vector3(Center) + Extents; }
 
     // 指定点に最も近い点
-    Vector3 ClosestPoint(const Vector3& point) const {
+    Vector3 ClosestPoint(Vector3 point) const {
         Vector3 mn = min();
         Vector3 mx = max();
         return Vector3(
@@ -49,12 +48,12 @@ public:
         Vector3 delta(amount, amount, amount);
         Extents = Extents + delta * 0.5f;
     }
-    void Expand(const Vector3& amount) {
+    void Expand(Vector3 amount) {
         Extents = Extents + amount * 0.5f;
     }
 
     // 指定点を含むように拡張
-    void Encapsulate(const Vector3& point) {
+    void Encapsulate(Vector3 point) {
         Vector3 mn = min();
         Vector3 mx = max();
         mn.x = std::min(mn.x, point.x);
@@ -72,7 +71,7 @@ public:
     }
 
     // min/maxからBoundsを再設定
-    void SetMinMax(const Vector3& min, const Vector3& max) {
+    void SetMinMax(Vector3 min, Vector3 max) {
         Center = (min + max) * 0.5f;
         Extents = (max - min) * 0.5f;
     }
@@ -86,7 +85,7 @@ public:
     }
 
     // 指定点までの二乗距離
-    float SqrDistance(const Vector3& point) const {
+    float SqrDistance(Vector3 point) const {
         Vector3 cp = ClosestPoint(point);
         Vector3 d = cp - point;
         return d.LengthSquared();

@@ -76,20 +76,20 @@ bool Shader::compile(const std::wstring& filePath, const D3D11_INPUT_ELEMENT_DES
 	}
 
 	// 頂点シェーダー作成
-	if (FAILED(D3DManager::instance->GetDevice()->CreateVertexShader(compiledVS->GetBufferPointer(), compiledVS->GetBufferSize(), nullptr, &m_vertex)))
+	if (FAILED(D3DManager::getInstance()->GetDevice()->CreateVertexShader(compiledVS->GetBufferPointer(), compiledVS->GetBufferSize(), nullptr, &m_vertex)))
 	{
 		Debug::Log(L"頂点シェーダーの作成エラー");
 		return false;
 	}
 	// ピクセルシェーダー作成
-	if (FAILED(D3DManager::instance->GetDevice()->CreatePixelShader(compiledPS->GetBufferPointer(), compiledPS->GetBufferSize(), nullptr, &m_pixel)))
+	if (FAILED(D3DManager::getInstance()->GetDevice()->CreatePixelShader(compiledPS->GetBufferPointer(), compiledPS->GetBufferSize(), nullptr, &m_pixel)))
 	{
 		Debug::Log(L"ピクセルシェーダーの作成エラー");
 		return false;
 	}
 
 	// 頂点インプットレイアウト作成
-	if (FAILED(D3DManager::instance->GetDevice()->CreateInputLayout(layout, (UINT)layout_size, compiledVS->GetBufferPointer(), compiledVS->GetBufferSize(), &m_inputLayout)))
+	if (FAILED(D3DManager::getInstance()->GetDevice()->CreateInputLayout(layout, (UINT)layout_size, compiledVS->GetBufferPointer(), compiledVS->GetBufferSize(), &m_inputLayout)))
 	{
 		Debug::Log(L"頂点インプットレイアウトの作成エラー");
 		return false;
@@ -103,9 +103,9 @@ bool Shader::compile(const std::wstring& filePath, const D3D11_INPUT_ELEMENT_DES
 
 void Shader::setToContext() const
 {
-	D3DManager::instance->GetContext()->VSSetShader(m_vertex.Get(), 0, 0);
-	D3DManager::instance->GetContext()->PSSetShader(m_pixel.Get(), 0, 0);
-	D3DManager::instance->GetContext()->IASetInputLayout(m_inputLayout.Get());
+	D3DManager::getInstance()->GetContext()->VSSetShader(m_vertex.Get(), 0, 0);
+	D3DManager::getInstance()->GetContext()->PSSetShader(m_pixel.Get(), 0, 0);
+	D3DManager::getInstance()->GetContext()->IASetInputLayout(m_inputLayout.Get());
 }
 
 }

@@ -12,13 +12,11 @@ namespace UniDx {
 class Object
 {
 public:
-    typedef ReadOnlyProperty<wstring>::Getter NameGetter;
-
     virtual ~Object() {}
 
     ReadOnlyProperty<wstring> name;
 
-    Object(NameGetter nameGet) : name(nameGet) {}
+    Object(ReadOnlyProperty<wstring>::Getter nameGet) : name(nameGet) {}
 };
 
 } // namespace UniDx

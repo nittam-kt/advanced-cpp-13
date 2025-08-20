@@ -31,7 +31,7 @@ bool Texture::load(const std::wstring& filePath)
 	}
 
 	// リソースとシェーダーリソースビューを作成
-	if (FAILED(DirectX::CreateShaderResourceView(D3DManager::instance->GetDevice().Get(), image->GetImages(), image->GetImageCount(), m_info, &m_srv)))
+	if (FAILED(DirectX::CreateShaderResourceView(D3DManager::getInstance()->GetDevice().Get(), image->GetImages(), image->GetImageCount(), m_info, &m_srv)))
 	{
 		// 失敗
 		m_info = {};
@@ -54,7 +54,7 @@ bool Texture::load(const std::wstring& filePath)
 	samplerDesc.MaxLOD = FLT_MAX;
 
 	ID3D11SamplerState* pState;
-	D3DManager::instance->GetDevice()->CreateSamplerState(&samplerDesc, &pState);
+	D3DManager::getInstance()->GetDevice()->CreateSamplerState(&samplerDesc, &pState);
 	samplerState = pState;
 
 	// 成功！
@@ -65,11 +65,11 @@ bool Texture::load(const std::wstring& filePath)
 void Texture::setForRender() const
 {
 	// テクスチャのバインド
-	D3DManager::instance->GetContext()->PSSetShaderResources(UNIDX_PS_SLOT_ALBEDO, 1, m_srv.GetAddressOf());
+	D3DManager::getInstance()->GetContext()->PSSetShaderResources(UNIDX_PS_SLOT_ALBEDO, 1, m_srv.GetAddressOf());
 
 	// サンプラのバインド
 	ID3D11SamplerState* pState = samplerState.Get();
-	D3DManager::instance->GetContext()->PSSetSamplers(UNIDX_PS_SLOT_ALBEDO, 1, &pState);
+	D3DManager::getInstance()->GetContext()->PSSetSamplers(UNIDX_PS_SLOT_ALBEDO, 1, &pState);
 }
 
 }

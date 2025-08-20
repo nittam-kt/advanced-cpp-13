@@ -30,7 +30,7 @@ GameObject* Transform::SetParent(Transform * newParent)
     // 以前の親からGameObjectのスマートポインタを所有権ごと移動
     auto it = std::find_if(
         siblings.begin(), siblings.end(),
-        [this](const GameObjectPtr& ptr) { return ptr->transform == this; });
+        [this](const unique_ptr<GameObject>& ptr) { return ptr->transform == this; });
     assert(it != siblings.end());
 
     GameObject* gameObject_ptr = it->get();
@@ -53,7 +53,7 @@ GameObject* Transform::SetParent(Transform * newParent)
 }
 
 
-void Transform::SetParent(GameObjectPtr gameObjectPtr, Transform* newParent)
+void Transform::SetParent(unique_ptr<GameObject> gameObjectPtr, Transform* newParent)
 {
     // 親のTransformから自分を外す
     if (gameObjectPtr->transform->parent != nullptr)

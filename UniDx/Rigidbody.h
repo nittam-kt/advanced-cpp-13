@@ -37,11 +37,11 @@ public:
     Rigidbody() :
         position(
             [this]() { return position_; },
-            [this](const Vector3& v) { position_ = v; move_ = Vector3::Zero; hasMovePos_ = true; }
+            [this](Vector3 v) { position_ = v; move_ = Vector3::Zero; hasMovePos_ = true; }
         ),
         rotation(
             [this]() { return rotation_; },
-            [this](const Quaternion& q) { rotation_ = q; hasMoveRot_ = true; }
+            [this](Quaternion q) { rotation_ = q; hasMoveRot_ = true; }
         )
     {
     }
@@ -54,16 +54,16 @@ public:
 
     virtual void OnEnable() override
     {
-        Physics::instance->registerRigidbody(this);
+        Physics::getInstance()->registerRigidbody(this);
     }
 
     virtual void OnDisable() override
     {
-        Physics::instance->unregisterRigidbody(this);
+        Physics::getInstance()->unregisterRigidbody(this);
     }
 
     // 指定位置に移動。補間が有効な場合は間の衝突判定を行う。
-    void MovePosition(const Vector3& pos)
+    void MovePosition(Vector3 pos)
     {
         move_ = pos - position_;
         hasMovePos_ = true;
@@ -110,42 +110,24 @@ public:
     }
 
     // 位置と速度の補正を適用してTransformに反映
-    virtual void solveCorrection()
+    virtual void solveCorrection(Bounds correctPosition, Bounds correctVelocity)
     {
         // 位置と速度の補正
-        position_ += correctPositionBounds.min();
-        position_ += correctPositionBounds.max();
-        correctPositionBounds.Center = Vector3::Zero;
-        correctPositionBounds.Extents = Vector3::Zero;
+        position_ += correctPosition.min();
+        position_ += correctPosition.max();
 
-        linearVelocity += correctVelocityBounds.min();
-        linearVelocity += correctVelocityBounds.max();
-        correctVelocityBounds.Center = Vector3::Zero;
-        correctVelocityBounds.Extents = Vector3::Zero;
+        linearVelocity += correctVelocity.min();
+        linearVelocity += correctVelocity.max();
 
         // Transformに位置と姿勢を反映
         transform->position = position_;
         transform->rotation = rotation_;
     }
 
-    // 位置を補正する差分ベクトルを登録
-    void addCorrectPosition(const Vector3& vec)
-    {
-        correctPositionBounds.Encapsulate(vec);
-    }
-
-    // 速度を補正する差分ベクトルを登録
-    void addCorrectVelocity(const Vector3& vec)
-    {
-        correctVelocityBounds.Encapsulate(vec);
-    }
-
 private:
     Vector3 position_;
     Quaternion rotation_;
     Vector3 move_{ 0, 0, 0 };
-    Bounds correctPositionBounds;
-    Bounds correctVelocityBounds;
 
     bool hasMovePos_ = false;
     bool hasMoveRot_ = false;

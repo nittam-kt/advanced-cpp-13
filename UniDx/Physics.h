@@ -2,6 +2,7 @@
 
 #include <vector>
 #include <array>
+#include <map>
 
 #include "Property.h"
 #include "Singleton.h"
@@ -43,14 +44,46 @@ class BoxGeometory;
 class  PhysicsActor
 {
 public:
-    void initialize(Rigidbody* rigidbody);
+    struct Less {
+        bool operator()(const PhysicsActor& lhs, const PhysicsActor& rhs) const {
+            return lhs.getRigidbody() < rhs.getRigidbody();
+        }
+    };
+
+    explicit PhysicsActor(Rigidbody* rigidbody) : rigidbody_(rigidbody) {}
 
     Rigidbody* getRigidbody() const { return rigidbody_; }
     bool isValid() const { return rigidbody_ != nullptr; }
     void setInvalid() { rigidbody_ = nullptr; }
 
+    Bounds getCorrectPositionBounds() const { return correctPositionBounds; }
+    Bounds getCorrectVelocityBounds() const { return correctVelocityBounds; }
+
+    // 補正用のBoundsを初期化
+    void initCorrectBounds()
+    {
+        correctPositionBounds.Center = Vector3::Zero;
+        correctPositionBounds.Extents = Vector3::Zero;
+        correctVelocityBounds.Center = Vector3::Zero;
+        correctVelocityBounds.Extents = Vector3::Zero;
+    }
+
+    // 位置を補正する差分ベクトルを登録
+    void addCorrectPosition(Vector3 vec)
+    {
+        correctPositionBounds.Encapsulate(vec);
+    }
+
+    // 速度を補正する差分ベクトルを登録
+    void addCorrectVelocity(Vector3 vec)
+    {
+        correctVelocityBounds.Encapsulate(vec);
+    }
+
 private:
     Rigidbody* rigidbody_;
+    Bounds correctPositionBounds;
+    Bounds correctVelocityBounds;
 };
 
 
@@ -63,6 +96,7 @@ public:
     void initialize(Collider* collider);
 
     Bounds moveBounds;  // コライダーの bounds に移動量を広げた範囲
+    PhysicsActor* actor;
 
     Collider* getCollider() const { return collider_; }
     bool isValid() const { return collider_ != nullptr; }
@@ -74,6 +108,7 @@ public:
 
 private:
     Collider* collider_;
+
     std::vector<Collision> collisions_;
     std::vector<Collision> collisionsNew_;
     std::vector<Collider*> others_;
@@ -107,11 +142,10 @@ private:
 
     std::vector<ContactManifold> manifolds;
 
-    std::vector<PhysicsActor> physicsActors;
+    std::map<Rigidbody*, PhysicsActor> physicsActors;
     std::vector<PhysicsShape> physicsShapes;
 
     void initializeSimulate(float step);
-    bool intersectShapes(PhysicsShape& a, PhysicsShape& b, ContactManifold* m);
     void solveVelocityConstraint(Rigidbody* A, Rigidbody* B, const ContactManifold& m);
     void solvePositionConstraint(Rigidbody* A, Rigidbody* B, const ContactManifold& m);
 };

@@ -81,46 +81,18 @@ void PhysicsShape::collideCallback()
 }
 
 
-// 初期化
-void PhysicsActor::initialize(Rigidbody* rigidbody)
-{
-    rigidbody_ = rigidbody;
-}
-
-
 // Rigidbodyを登録
 void Physics::registerRigidbody(Rigidbody* rigidbody)
 {
-    for (size_t i = 0; i < physicsActors.size(); ++i)
-    {
-        if (!physicsActors[i].isValid())
-        {
-            physicsActors[i].initialize(rigidbody);
-            return;
-        }
-        if (physicsActors[i].getRigidbody() == rigidbody)
-        {
-            return; // 登録済み
-        }
-    }
-
-    // 無効化されたものがなければ追加
-    physicsActors.push_back(PhysicsActor());
-    physicsActors.back().initialize(rigidbody);
+    PhysicsActor temp(rigidbody);
+    physicsActors.insert(std::make_pair(rigidbody, temp));
 }
 
 
 // 3D形状を持ったコライダーの登録を解除
 void Physics::unregisterRigidbody(Rigidbody* rigidbody)
 {
-    for (size_t i = 0; i < physicsActors.size(); ++i)
-    {
-        if (physicsActors[i].getRigidbody() == rigidbody)
-        {
-            physicsActors[i].setInvalid();
-            return;
-        }
-    }
+    physicsActors.erase(rigidbody);
 }
 
 
@@ -164,9 +136,9 @@ void Physics::unregister3d(Collider* collider)
 void Physics::initializeSimulate(float step)
 {
     // 無効になっているものをvectorから削除
-    for (vector<PhysicsActor>::iterator it = physicsActors.begin(); it != physicsActors.end();)
+    for (auto it = physicsActors.begin(); it != physicsActors.end();)
     {
-        if (!it->isValid())
+        if (!it->second.isValid())
         {
             it = physicsActors.erase(it);
         }
@@ -192,7 +164,8 @@ void Physics::initializeSimulate(float step)
     // Rigidbodyの更新
     for (auto& act : physicsActors)
     {
-        act.getRigidbody()->physicsUpdate();
+        act.second.getRigidbody()->physicsUpdate();
+        act.second.initCorrectBounds();
     }
 
     // Shapeの移動Boundsと次に当たるコライダーを初期化を更新
@@ -208,6 +181,15 @@ void Physics::initializeSimulate(float step)
             bounds.Encapsulate(bounds.max() + rb->getMoveVector(step));
         }
         shape.moveBounds = bounds;
+        Rigidbody* r = shape.getCollider()->attachedRigidbody;
+        if (r != nullptr)
+        {
+            shape.actor = &physicsActors.at(r);
+        }
+        else
+        {
+            shape.actor = nullptr;
+        }
     }
 }
 
@@ -249,7 +231,7 @@ void Physics::simulatePositionCorrection(float step)
     // 先に位置を更新する
     for (auto& act : physicsActors)
     {
-        act.getRigidbody()->applyMove(step);
+        act.second.getRigidbody()->applyMove(step);
     }
 
     // トリガーチェックする
@@ -265,7 +247,7 @@ void Physics::simulatePositionCorrection(float step)
     // 衝突をチェックする
     for (auto& pair : potentialPairs)
     {
-        if(pair.a->getCollider()->checkIntersect(pair.b->getCollider()))
+        if(pair.a->getCollider()->checkIntersect(pair.b->getCollider(), pair.a->actor, pair.b->actor))
         {
             Collision ca;
             ca.collider = pair.b->getCollider();
@@ -280,7 +262,7 @@ void Physics::simulatePositionCorrection(float step)
     // 衝突で生じた補正を含めて位置と速度を解決する
     for (auto& act : physicsActors)
     {
-        act.getRigidbody()->solveCorrection();
+        act.second.getRigidbody()->solveCorrection(act.second.getCorrectPositionBounds(), act.second.getCorrectVelocityBounds());
     }
 
     // OnTrigger～, OnCollision～等のコールバックを呼び出す

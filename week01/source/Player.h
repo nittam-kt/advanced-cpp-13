@@ -11,12 +11,12 @@ class Player : public UniDx::Behaviour
 public:
     virtual void OnEnable() override;
     virtual void Update() override;
-    virtual void OnTriggerEnter(Collider* other);
-    virtual void OnTriggerStay(Collider* other);
-    virtual void OnTriggerExit(Collider* other);
+    virtual void OnTriggerEnter(Collider* other) override;
+    virtual void OnTriggerStay(Collider* other) override;
+    virtual void OnTriggerExit(Collider* other) override;
     virtual void OnCollisionEnter(const Collision& collision) override;
     virtual void OnCollisionStay(const Collision& collision) override;
     virtual void OnCollisionExit(const Collision& collision) override;
 
-    UniDx::Rigidbody* rb;
+    UniDx::Rigidbody* rb = nullptr;
 };

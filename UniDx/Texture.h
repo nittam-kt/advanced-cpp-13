@@ -20,7 +20,8 @@ class Texture : public Object
 public:
     Texture() : Object([this]() {return fileName; }),
         wrapModeU(D3D11_TEXTURE_ADDRESS_CLAMP),
-        wrapModeV(D3D11_TEXTURE_ADDRESS_CLAMP)
+        wrapModeV(D3D11_TEXTURE_ADDRESS_CLAMP),
+        m_info()
     {
     }
 

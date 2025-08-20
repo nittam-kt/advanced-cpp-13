@@ -38,7 +38,7 @@ bool checkTrigger_(SphereCollider* sphere, AABBCollider* aabb)
 }
 
 // 衝突していれば attachedRigidbody に addCorrectPosition(), addCorrectVelocity() で補正する
-bool checkIntersect_(SphereCollider* sphere, AABBCollider* aabb)
+bool checkIntersect_(SphereCollider* sphere, AABBCollider* aabb, PhysicsActor* sphereActor, PhysicsActor* aabbActor)
 {
     // 球の中心（ワールド座標）
     Vector3 sphereCenter = sphere->transform->TransformPoint(sphere->center);
@@ -91,8 +91,8 @@ bool checkIntersect_(SphereCollider* sphere, AABBCollider* aabb)
     Vector3 correctionB = -contactNormal * (penetration * massAPerTotal);
 
     // 位置補正
-    if (rbA && !rbA->isKinematic && massA != infinity) rbA->addCorrectPosition(correctionA);
-    if (rbB && !rbB->isKinematic && massB != infinity) rbB->addCorrectPosition(correctionB);
+    if (rbA && !rbA->isKinematic && massA != infinity) sphereActor->addCorrectPosition(correctionA);
+    if (rbB && !rbB->isKinematic && massB != infinity) aabbActor->addCorrectPosition(correctionB);
 
     // 跳ね返り係数
     float bounce = sphere->bounciness * aabb->bounciness;
@@ -103,8 +103,8 @@ bool checkIntersect_(SphereCollider* sphere, AABBCollider* aabb)
     // 反射させる
     Vector3 impulse = -(1.0f + bounce) * relVelN * contactNormal;
 
-    if (rbA && !rbA->isKinematic && massA != infinity) rbA->addCorrectVelocity(impulse * massBPerTotal);
-    if (rbB && !rbB->isKinematic && massB != infinity) rbB->addCorrectVelocity(-impulse * massAPerTotal);
+    if (rbA && !rbA->isKinematic && massA != infinity) sphereActor->addCorrectVelocity(impulse * massBPerTotal);
+    if (rbB && !rbB->isKinematic && massB != infinity) aabbActor->addCorrectVelocity(-impulse * massAPerTotal);
 
     return true;
 }
@@ -167,7 +167,7 @@ bool AABBCollider::checkTrigger(SphereCollider* other)
 
 // 衝突チェック
 // 衝突していれば attachedRigidbody に addCorrectPosition(), addCorrectVelocity() で補正する
-bool AABBCollider::checkIntersect(AABBCollider* other)
+bool AABBCollider::checkIntersect(AABBCollider* other, PhysicsActor* myActor, PhysicsActor* otherActor)
 {
     return false;
 }
@@ -175,9 +175,9 @@ bool AABBCollider::checkIntersect(AABBCollider* other)
 
 // 衝突チェック
 // 衝突していれば attachedRigidbody に addCorrectPosition(), addCorrectVelocity() で補正する
-bool AABBCollider::checkIntersect(SphereCollider* other)
+bool AABBCollider::checkIntersect(SphereCollider* other, PhysicsActor* myActor, PhysicsActor* otherActor)
 {
-    return checkIntersect_(other, this);
+    return checkIntersect_(other, this, otherActor, myActor);
 }
 
 
@@ -202,15 +202,15 @@ bool SphereCollider::checkTrigger(SphereCollider* other)
 
 // 衝突チェック
 // 衝突していれば attachedRigidbody に addCorrectPosition(), addCorrectVelocity() で補正する
-bool SphereCollider::checkIntersect(AABBCollider* other)
+bool SphereCollider::checkIntersect(AABBCollider* other, PhysicsActor* myActor, PhysicsActor* otherActor)
 {
-    return checkIntersect_(this, other);
+    return checkIntersect_(this, other, myActor, otherActor);
 }
 
 
 // 衝突チェック
 // 衝突していれば attachedRigidbody に addCorrectPosition(), addCorrectVelocity() で補正する
-bool SphereCollider::checkIntersect(SphereCollider* other)
+bool SphereCollider::checkIntersect(SphereCollider* other, PhysicsActor* myActor, PhysicsActor* otherShap)
 {
     Vector3 centerA = transform->TransformPoint(center);
     float radiusA = radius;
@@ -232,13 +232,13 @@ bool SphereCollider::checkIntersect(SphereCollider* other)
     addB.Normalize();
     addB *= penetration * 0.5f;
 
-    other->attachedRigidbody->addCorrectPosition(addB);
+    otherShap->addCorrectPosition(addB);
 
     Vector3 addA = -sub;
     addA.Normalize();
     addA *= penetration * 0.5f;
 
-    attachedRigidbody->addCorrectPosition(addA);
+    myActor->addCorrectPosition(addA);
 
     // 跳ね返り計算
     Vector3 va = attachedRigidbody->linearVelocity;
@@ -258,8 +258,8 @@ bool SphereCollider::checkIntersect(SphereCollider* other)
     float bounce = bounciness * other->bounciness;
 
     Vector3 relVNormal = normal * relV.Dot(normal);
-    attachedRigidbody->addCorrectVelocity(relVNormal * -bounce);
-    other->attachedRigidbody->addCorrectVelocity(relVNormal * bounce);
+    myActor->addCorrectVelocity(relVNormal * -bounce);
+    otherShap->addCorrectVelocity(relVNormal * bounce);
 
     return false;
 }
